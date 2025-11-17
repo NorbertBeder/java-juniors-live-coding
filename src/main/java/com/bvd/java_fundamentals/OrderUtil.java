@@ -18,38 +18,47 @@ public class OrderUtil {
     // retrieve orders from csv lines
     public static List<Order> parseCsvLines(final List<String> lines) {
         // Write your code here and replace the return statement
-        List<Order> orders = new ArrayList<>();
-        String[] orderLines;
 
-        for (String line : lines) {
-            orderLines = line.split(",");
-            try {
-                String orderId = orderLines[0];
-                String customerId = orderLines[1];
-                LocalDate date = LocalDate.parse(orderLines[2]);
-                String productName = orderLines[3];
-                String category = orderLines[4];
-                BigDecimal price = new BigDecimal(orderLines[5]);
-                Integer quantity = Integer.parseInt(orderLines[6]);
-                Order order = new Order(orderId, customerId, date, productName, category, price, quantity);
-                orders.add(order);
-            } catch (Exception ignored) {
-            }
+        if (lines == null || lines.isEmpty()) {
+            return Collections.emptyList();
         }
-        return orders;
+
+        return lines.stream()
+                .map(line -> line.split(","))
+                .filter(parts -> parts.length == 7)
+                .map(parts -> new Order(
+                        parts[0].trim(),
+                        parts[1].trim(),
+                        LocalDate.parse(parts[2].trim()),
+                        parts[3].trim(),
+                        parts[4].trim(),
+                        new BigDecimal(parts[5].trim()),
+                        Integer.parseInt(parts[6].trim())
+                ))
+                .collect(Collectors.toList());
+
     }
 
     // calculate revenue by day
     // revenue = unitPrice * quantity
     public static Map<LocalDate, BigDecimal> revenueByDay(final List<Order> orders) {
+        if (orders == null || orders.isEmpty()) {
+            return Collections.emptyMap();
+        }
         return orders.stream()
-                .collect(Collectors.groupingBy(Order::orderDate,
-                        Collectors.mapping(order -> order.getRevenue(order.unitPrice(), order.quantity()),
+                .collect(Collectors.groupingBy(
+                        Order::orderDate,
+                        Collectors.mapping(
+                                order -> order.getRevenue(order.unitPrice(), order.quantity()),
                                 Collectors.reducing(BigDecimal.ZERO, BigDecimal::add))));
     }
 
     // get top "n" products by revenue
     public static List<Map.Entry<String, BigDecimal>> topProductsByRevenue(final List<Order> orders, final int n) {
+        if (orders == null || orders.isEmpty() || n < 0 || n > orders.size()) {
+            return Collections.emptyList();
+        }
+
         Map<String, BigDecimal> productsByRevenue = orders.stream()
                 .collect(Collectors.groupingBy(
                         Order::productName,
@@ -68,10 +77,15 @@ public class OrderUtil {
 
     // get customers who ordered products from at least "minCategories" different categories
     public static List<String> customersWithCategoryDiversity(final List<Order> orders, final int minCategories) {
-        Map<String, Set<String>> customersWithCategoryDiversity = orders.stream().collect(Collectors.groupingBy(
-                Order::customerId,
-                Collectors.mapping(Order::category, Collectors.toSet())
-        ));
+        if (orders == null || orders.isEmpty() || minCategories < 0) {
+            return Collections.emptyList();
+        }
+        Map<String, Set<String>> customersWithCategoryDiversity = orders.stream()
+                .collect(Collectors.groupingBy(
+                        Order::customerId,
+                        Collectors.mapping(Order::category, Collectors.toSet())
+                ));
+
 
         return customersWithCategoryDiversity.entrySet().stream()
                 .filter(entry -> entry.getValue().size() >= minCategories)
@@ -83,6 +97,13 @@ public class OrderUtil {
     // find the first product containing a given substring (case-insensitive)
     public static Optional<Order> findFirstProductContaining(final List<Order> orders, final String product) {
         // Write your code here and replace the return statement
-        return Optional.empty();
+        if (orders == null || orders.isEmpty() || product == null || product.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return orders.stream()
+                .filter(o -> o.productName() != null &&
+                        o.productName().trim().toLowerCase().contains(product.toLowerCase()))
+                .findFirst();
     }
 }

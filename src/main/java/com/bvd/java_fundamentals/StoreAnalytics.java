@@ -58,6 +58,6 @@ public class StoreAnalytics {
         System.out.println("Revenue by day: %s".formatted(revenueByDay(orders)));
         System.out.println("Top 3 products: %s".formatted(topProductsByRevenue(orders, 3)));
         System.out.println("Customers who ordered from different categories (>=2 categories): %s".formatted(customersWithCategoryDiversity(orders, 2)));
-//        System.out.println("First containing 'USB': %s".formatted(findFirstProductContaining(orders, "USB")));
+        System.out.println("First containing 'USB': %s".formatted(findFirstProductContaining(orders, "USB")));
     }
 }

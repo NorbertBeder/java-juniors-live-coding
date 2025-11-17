@@ -61,13 +61,13 @@ class OrderUtilTest {
     @MethodSource("validAndMalformed")
     void testParseCsvLines_validAndMalformed(final List<?> expected, final int index) {
         List<Order> orders = parseCsvLines(csvOrder);
-        assertEquals(expected.get(0), orders.get(index).getOrderId());
-        assertEquals(expected.get(1), orders.get(index).getCustomerId());
-        assertEquals(LocalDate.parse(((String) expected.get(2)).trim()), orders.get(index).getOrderDate());
-        assertEquals(((String) expected.get(3)).trim(), orders.get(index).getProductName());
-        assertEquals(expected.get(4), orders.get(index).getCategory());
-        assertEquals(new BigDecimal((String) expected.get(5)), orders.get(index).getUnitPrice());
-        assertEquals(Integer.parseInt((String) expected.get(6)), orders.get(index).getQuantity());
+        assertEquals(expected.get(0), orders.get(index).orderId());
+        assertEquals(expected.get(1), orders.get(index).customerId());
+        assertEquals(LocalDate.parse(((String) expected.get(2)).trim()), orders.get(index).orderDate());
+        assertEquals(((String) expected.get(3)).trim(), orders.get(index).productName());
+        assertEquals(expected.get(4), orders.get(index).category());
+        assertEquals(new BigDecimal((String) expected.get(5)), orders.get(index).unitPrice());
+        assertEquals(Integer.parseInt((String) expected.get(6)), orders.get(index).quantity());
     }
 
     @ParameterizedTest(name = "Parsing line: {0}")
@@ -126,6 +126,6 @@ class OrderUtilTest {
         List<Order> orders = parseCsvLines(csvOrder);
         var found = findFirstProductContaining(orders, "USB");
         assertTrue(found.isPresent());
-        assertEquals("USB-C Cable", found.get().getProductName().trim());
+        assertEquals("USB-C Cable", found.get().productName().trim());
     }
 }
